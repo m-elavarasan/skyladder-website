@@ -1,16 +1,33 @@
+// WebMCP is experimental; browsers without it continue to use the regular site.
+const modelContext = document.modelContext || navigator.modelContext;
+if (modelContext && typeof modelContext.registerTool === 'function') {
+ try {
+  Promise.resolve(modelContext.registerTool({
+   name:'get_services',
+   description:'Get a read-only overview of Skyladder and FunTech services and contact details.',
+   inputSchema:{type:'object',properties:{},additionalProperties:false},
+   annotations:{readOnlyHint:true},
+   execute:async()=>({company:'Skyladder Outsource India Private Limited',brand:'FunTech',services:['HR and workforce support','Business registrations and licensing assistance','Business and operations support','Websites, custom software, AI and automation through FunTech'],email:'hi@skyladderindia.com',contact:'https://skyladderindia.com/#contact'})
+  })).catch(()=>{});
+ } catch (_) { /* Experimental browser implementations may differ. */ }
+}
 const solutions = {
  customers: ['01 / 04', 'Help more people find you.', 'From a welcoming website to a stronger digital presence, FunTech helps your business show up and connect with customers.', '✳'],
  time: ['02 / 04', 'Make the everyday easier.', 'Explore custom tools and automation for enquiries, appointments and the tasks that take up your time.', '⌘'],
  team: ['03 / 04', 'Find the people to grow with.', 'Get support with recruitment, staffing and HR as you build and manage your team.', '✦'],
  business: ['04 / 04', 'Get support for your next step.', 'Talk to Skyladder about registrations, documentation and operational support for your business.', '↗']
 };
+function restartAnimation(element, className) {
+ element.classList.remove(className);
+ requestAnimationFrame(() => requestAnimationFrame(() => { if (element.isConnected) element.classList.add(className); }));
+}
 document.querySelectorAll('.choice').forEach(button => button.addEventListener('click', () => {
  document.querySelectorAll('.choice').forEach(item => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
  button.classList.add('active'); button.setAttribute('aria-pressed', 'true');
  const [number, title, text, symbol] = solutions[button.dataset.choice];
  document.querySelector('.panel-number').textContent = number; document.querySelector('#solution-title').textContent = title; document.querySelector('#solution-text').textContent = text; document.querySelector('#solution-symbol').textContent = symbol;
  const panel = document.querySelector('.solution-panel');
- if (panel) { panel.classList.remove('is-switching'); void panel.offsetWidth; panel.classList.add('is-switching'); }
+ if (panel) restartAnimation(panel, 'is-switching');
 }));
 const menu = document.querySelector('.menu');
 menu.addEventListener('click', () => { const open = menu.getAttribute('aria-expanded') === 'true'; menu.setAttribute('aria-expanded', String(!open)); document.querySelector('#nav').classList.toggle('open', !open); });
@@ -32,7 +49,7 @@ document.querySelectorAll('.scenario').forEach(button => button.addEventListener
  document.querySelector('#scenario-card-value').replaceChildren(document.createTextNode(value + ' '), Object.assign(document.createElement('b'), {textContent:'↗'}));
 }));
 const ideas={enquiries:['01 / FOLLOW-UPS','Turn enquiries into conversations.','A simple tool could bring customer enquiries together and remind your team who to follow up with.','New enquiry','Organise & remind','Follow up'],appointments:['02 / BOOKINGS','Make room for more customers.','A booking tool could collect appointment requests and help your team keep track of the day.','Request','Check schedule','Confirm'],questions:['03 / CUSTOMER HELP','Give common questions a head start.','An AI assistant could suggest answers to frequent questions, with a person available when needed.','Question','Suggest answer','Human review']};
-document.querySelectorAll('.ai-option').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.ai-option').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-pressed','false')});button.classList.add('active');button.setAttribute('aria-pressed','true');const data=ideas[button.dataset.idea];['idea-tag','idea-title','idea-description','idea-input','idea-action','idea-result'].forEach((id,index)=>document.getElementById(id).textContent=data[index]);const sketch=document.querySelector('.sketch-diagram');sketch.classList.remove('draw');void sketch.offsetWidth;sketch.classList.add('draw')}));
+document.querySelectorAll('.ai-option').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.ai-option').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-pressed','false')});button.classList.add('active');button.setAttribute('aria-pressed','true');const data=ideas[button.dataset.idea];['idea-tag','idea-title','idea-description','idea-input','idea-action','idea-result'].forEach((id,index)=>document.getElementById(id).textContent=data[index]);restartAnimation(document.querySelector('.sketch-diagram'),'draw')}));
 
 
 (() => {
@@ -89,6 +106,8 @@ document.querySelectorAll('.ai-option').forEach(button=>button.addEventListener(
   wrap.className = 'story-card-frame' + (idx === 0 ? ' is-active is-walking' : idx === 1 ? ' is-next' : '');
   const img = document.createElement('img');
   img.alt = '';
+  img.width = 640;
+  img.height = 640;
   img.decoding = 'async';
   img.fetchPriority = idx === 0 ? 'high' : 'auto';
   img.addEventListener('load', markLoaded, { once: true });
@@ -152,11 +171,10 @@ document.querySelectorAll('.ai-option').forEach(button=>button.addEventListener(
   const beat = BEATS[step];
   if (solPill && solIcon && solText && beat) {
    solPill.classList.remove('is-visible', 'is-sage', 'is-indigo');
-   void solPill.offsetWidth;
    solIcon.textContent = beat.icon;
    solText.textContent = beat.text;
    if (beat.tone) solPill.classList.add(beat.tone);
-   solPill.classList.add('is-visible');
+   requestAnimationFrame(() => { if (activeStep === step) solPill.classList.add('is-visible'); });
   }
  }
 
@@ -244,7 +262,7 @@ form.addEventListener('submit', async event => {
   const result = await response.json();
   if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
   form.reset(); status.textContent = 'Thank you! Your enquiry has been sent.';
- } catch (error) { status.textContent = ['Email is unavailable in the local preview.', 'Too many enquiries. Please try again in a little while or email us.', 'The enquiry service is temporarily unavailable. Please email us instead.', 'Please check the form and try again.'].includes(error.message) ? error.message : 'Sorry, we could not send your enquiry. Please try again or email hi@skyladderindia.com.'; }
+ } catch (error) { status.textContent = ['Email is currently unavailable. Please email hi@skyladderindia.com.', 'Too many enquiries. Please try again in a little while or email us.', 'The enquiry service is temporarily unavailable. Please email us instead.', 'Please check the form and try again.'].includes(error.message) ? error.message : 'Sorry, we could not send your enquiry. Please try again or email hi@skyladderindia.com.'; }
  finally { button.disabled = false; }
 });
 document.querySelector('#whatsapp-form').addEventListener('click', () => {
@@ -269,7 +287,7 @@ workTabs.forEach(tab => tab.addEventListener('click', () => {
  document.querySelectorAll('.work-card').forEach(card => {
   const show = tab.dataset.topic === 'all' || card.dataset.topics.split(' ').includes(tab.dataset.topic);
   card.hidden = !show;
-  if (show) { card.classList.remove('tab-enter'); void card.offsetWidth; card.classList.add('tab-enter'); }
+  if (show) restartAnimation(card, 'tab-enter');
  });
 }));
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -294,8 +312,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   {type:'A FURNISHINGS SHOWROOM',image:'assets/story-showroom',lines:['A showroom owner welcomes customers while keeping track of enquiries by hand.','The owner and a FunTech team member discuss a website and a simple way to organise customer enquiries.','A clear digital presence and organised follow-ups can help the owner prepare for the next stage of growth.']}
  ];
  const headings=['Tell us your story','Explore the options','Make your next move'];let last=-1;try{last=Number(sessionStorage.getItem('skyladder-business-story')??-1)}catch(_){}let chosen=Math.floor(Math.random()*stories.length);if(chosen===last)chosen=(chosen+1)%stories.length;
- function showStory(index){const story=stories[index];try{sessionStorage.setItem('skyladder-business-story',String(index))}catch(_){}cards.forEach((card,i)=>{card.querySelector('span').textContent='0'+(i+1)+' / '+story.type;card.querySelector('h3').textContent=headings[i];card.querySelector('p').textContent=story.lines[i];const picture=card.querySelector('.people-picture');const stageImage=story.image+'-'+(i+1)+'.png';picture.style.backgroundImage='url("'+stageImage+'")';picture.classList.add('story-stage-image');picture.classList.remove('triptych');picture.style.backgroundPosition='center';const image=picture.querySelector('img');if(image)image.hidden=true;});}
- showStory(chosen);
+ function showStory(index){const story=stories[index];try{sessionStorage.setItem('skyladder-business-story',String(index))}catch(_){}cards.forEach((card,i)=>{card.querySelector('span').textContent='0'+(i+1)+' / '+story.type;card.querySelector('h3').textContent=headings[i];card.querySelector('p').textContent=story.lines[i];const picture=card.querySelector('.people-picture');const stageImage=story.image+'-'+(i+1)+'.webp';picture.style.backgroundImage='url("'+stageImage+'")';picture.classList.add('story-stage-image');picture.classList.remove('triptych');picture.style.backgroundPosition='center';const image=picture.querySelector('img');if(image)image.hidden=true;});}
  const next=document.querySelector('#next-business-story'), pause=document.querySelector('#pause-business-story'), section=document.querySelector('#business-stories');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let paused=reduced, inView=false, hovering=false, focused=false, timer=null;
@@ -304,8 +321,9 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
  let transitioning=false,overlayTimer=null;
  if(grid){const frame=document.createElement('div');frame.className='story-crossfade-frame';grid.parentNode.insertBefore(frame,grid);frame.appendChild(grid)}
  const imageCache=new Map();
- function prepare(index){if(imageCache.has(index))return imageCache.get(index);const story=stories[index];const promise=Promise.all([1,2,3].map(stage=>new Promise(resolve=>{const image=new Image();image.onload=resolve;image.onerror=resolve;image.src=story.image+'-'+stage+'.png'})));imageCache.set(index,promise);return promise}
- prepare((chosen+1)%stories.length);
+ function prepare(index){if(imageCache.has(index))return imageCache.get(index);const story=stories[index];const promise=Promise.all([1,2,3].map(stage=>new Promise(resolve=>{const image=new Image();image.onload=resolve;image.onerror=resolve;image.src=story.image+'-'+stage+'.webp'})));imageCache.set(index,promise);return promise}
+ function loadStories(){showStory(chosen);prepare((chosen+1)%stories.length)}
+ if(section && 'IntersectionObserver' in window){const preloadObserver=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){loadStories();preloadObserver.disconnect()}},{rootMargin:'600px'});preloadObserver.observe(section)}else{loadStories()}
  async function advance(){if(transitioning)return;transitioning=true;const target=(chosen+1)%stories.length;await prepare(target);if(!reduced&&grid){const frame=grid.parentElement,previous=grid.cloneNode(true);previous.classList.add('story-previous');previous.setAttribute('aria-hidden','true');previous.removeAttribute('aria-live');frame.appendChild(previous);chosen=target;showStory(chosen);requestAnimationFrame(()=>{previous.classList.add('story-previous-out')});clearTimeout(overlayTimer);overlayTimer=setTimeout(()=>previous.remove(),800)}else{chosen=target;showStory(chosen)}transitioning=false;prepare((chosen+1)%stories.length)}
  function schedule(){cancel();if(!paused&&inView&&!hovering&&!focused&&!document.hidden)timer=setTimeout(async()=>{await advance();schedule()},5000)}
  if(pause){pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Play stories':'Pause stories';pause.addEventListener('click',()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Play stories':'Pause stories';schedule()})}
@@ -315,12 +333,12 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 })();
 (() => {
  const visual=document.querySelector('.hero-visual-new'),img=document.querySelector('#hero-scene-image'),buttons=[...document.querySelectorAll('.hero-switch')],pause=document.querySelector('.hero-switch-pause');if(!visual||!img)return;
- const slides=[{src:'assets/hero-funtech.png',alt:'Illustration of a FunTech advisor helping a business owner with digital tools',caption:'FUNTECH / DIGITAL SOLUTIONS',top:'FUNTECH',topStrong:'AI & DIGITAL',bottom:'EXPLORE',bottomStrong:'USEFUL TOOLS'},{src:'assets/hero-skyladder.png',alt:'Illustration of a Skyladder advisor discussing a hiring plan with a business owner',caption:'SKYLADDER / PEOPLE & BUSINESS',top:'SKYLADDER',topStrong:'PEOPLE & HR',bottom:'BUILD',bottomStrong:'THE RIGHT TEAM'},{src:'assets/story-service-2.png',alt:'Illustration of a FunTech advisor discussing a business idea',caption:'FUNTECH / BUSINESS IDEAS',top:'YOUR IDEA',topStrong:'OUR SUPPORT',bottom:'CREATE',bottomStrong:'A PRACTICAL PLAN'},{src:'assets/story-bakery-2.png',alt:'Illustration of a FunTech advisor discussing digital tools with a bakery owner',caption:'FUNTECH / SMALL BUSINESS',top:'SMALL BUSINESS',topStrong:'BIG IDEAS',bottom:'PLAN',bottomStrong:'YOUR NEXT STEP'},{src:'assets/story-showroom-2.png',alt:'Illustration of a FunTech advisor helping a showroom owner explore digital options',caption:'FUNTECH / DIGITAL GROWTH',top:'BETTER TOOLS',topStrong:'FOR YOUR TEAM',bottom:'EXPLORE',bottomStrong:'NEW POSSIBILITIES'}];
+ const slides=[{src:'assets/hero-funtech.webp',alt:'Illustration of a FunTech advisor helping a business owner with digital tools',caption:'FUNTECH / DIGITAL SOLUTIONS',top:'FUNTECH',topStrong:'AI & DIGITAL',bottom:'EXPLORE',bottomStrong:'USEFUL TOOLS'},{src:'assets/hero-skyladder.webp',alt:'Illustration of a Skyladder advisor discussing a hiring plan with a business owner',caption:'SKYLADDER / PEOPLE & BUSINESS',top:'SKYLADDER',topStrong:'PEOPLE & HR',bottom:'BUILD',bottomStrong:'THE RIGHT TEAM'},{src:'assets/story-service-2.webp',alt:'Illustration of a FunTech advisor discussing a business idea',caption:'FUNTECH / BUSINESS IDEAS',top:'YOUR IDEA',topStrong:'OUR SUPPORT',bottom:'CREATE',bottomStrong:'A PRACTICAL PLAN'},{src:'assets/story-bakery-2.webp',alt:'Illustration of a FunTech advisor discussing digital tools with a bakery owner',caption:'FUNTECH / SMALL BUSINESS',top:'SMALL BUSINESS',topStrong:'BIG IDEAS',bottom:'PLAN',bottomStrong:'YOUR NEXT STEP'},{src:'assets/story-showroom-2.webp',alt:'Illustration of a FunTech advisor helping a showroom owner explore digital options',caption:'FUNTECH / DIGITAL GROWTH',top:'BETTER TOOLS',topStrong:'FOR YOUR TEAM',bottom:'EXPLORE',bottomStrong:'NEW POSSIBILITIES'}];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let current=0,paused=reduced,timer=null,changeTimer=null,hover=false,focus=false;
- function select(index){clearTimeout(changeTimer);current=index;const slide=slides[index];buttons.forEach((button,i)=>{button.classList.toggle('active',i===index);button.setAttribute('aria-pressed',String(i===index))});img.classList.add('is-changing');changeTimer=setTimeout(()=>{img.src=slide.src;img.alt=slide.alt;document.querySelector('#hero-scene-caption').textContent=slide.caption;const top=document.querySelector('#hero-note-top'),bottom=document.querySelector('#hero-note-bottom');top.replaceChildren(document.createTextNode(slide.top),document.createElement('br'),Object.assign(document.createElement('strong'),{textContent:slide.topStrong}));bottom.replaceChildren(document.createTextNode(slide.bottom),document.createElement('br'),Object.assign(document.createElement('strong'),{textContent:slide.bottomStrong}));img.classList.remove('is-changing')},reduced?0:320)}
+ function select(index){clearTimeout(changeTimer);current=index;const slide=slides[index];buttons.forEach((button,i)=>{button.classList.toggle('active',i===index);button.setAttribute('aria-pressed',String(i===index))});img.classList.add('is-changing');changeTimer=setTimeout(()=>{img.srcset=slide.src.replace(/\.webp$/, '-mobile.webp')+' 480w, '+slide.src+' 900w';img.src=slide.src;img.alt=slide.alt;document.querySelector('#hero-scene-caption').textContent=slide.caption;const top=document.querySelector('#hero-note-top'),bottom=document.querySelector('#hero-note-bottom');top.replaceChildren(document.createTextNode(slide.top),document.createElement('br'),Object.assign(document.createElement('strong'),{textContent:slide.topStrong}));bottom.replaceChildren(document.createTextNode(slide.bottom),document.createElement('br'),Object.assign(document.createElement('strong'),{textContent:slide.bottomStrong}));img.classList.remove('is-changing')},reduced?0:320)}
  function schedule(){clearTimeout(timer);if(!paused&&!hover&&!focus&&!document.hidden)timer=setTimeout(()=>{select((current+1)%slides.length);schedule()},5000)}
  buttons.forEach((button,i)=>button.addEventListener('click',()=>{select(i);schedule()}));
  if(pause){function updatePause(){pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(paused));pause.setAttribute('aria-label',paused?'Play hero illustrations':'Pause hero illustrations')}updatePause();pause.addEventListener('click',()=>{paused=!paused;updatePause();schedule()})}
  if(matchMedia('(hover: hover)').matches){visual.addEventListener('mouseenter',()=>{hover=true;schedule()});visual.addEventListener('mouseleave',()=>{hover=false;schedule()})}visual.addEventListener('focusin',()=>{focus=true;schedule()});visual.addEventListener('focusout',event=>{if(!visual.contains(event.relatedTarget)){focus=false;schedule()}});document.addEventListener('visibilitychange',schedule);
- select(0);schedule();
+ schedule();
 })();

@@ -1,0 +1,8 @@
+{
+  "name": "Skyladder service information",
+  "version": "1.0.0",
+  "description": "Read-only information about Skyladder and FunTech services.",
+  "endpoint": "https://skyladderindia.com/mcp",
+  "capabilities": { "tools": { "listChanged": false } },
+  "tools": [{ "name": "get_services", "description": "Get an overview of Skyladder and FunTech services and contact details." }]
+}

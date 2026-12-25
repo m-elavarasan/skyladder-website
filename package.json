@@ -2,5 +2,5 @@
   "name": "skyladder-website",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "start": "node server.js", "check": "node --check server.js && node --check app.js" }
+  "scripts": { "start": "node server.js", "check": "node --check server.js && node --check app.js", "test": "node --test tests/server.test.js" }
 }
