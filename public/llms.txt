@@ -3,10 +3,10 @@
 Skyladder Outsource India Private Limited helps businesses with HR, registrations, operations and digital services. FunTech is Skyladder's digital and AI brand.
 
 - [Home](https://skyladderindia.com/): overview of Skyladder and FunTech.
-- [About](https://skyladderindia.com/#about): the Skyladder approach.
+- [About](https://skyladderindia.com/about.html): the Skyladder approach.
 - [Services](https://skyladderindia.com/#services): people, registrations, business support and digital services.
 - [FunTech](https://skyladderindia.com/#funtech): websites, software, AI and automation.
-- [Contact](https://skyladderindia.com/#contact): enquire about your needs.
+- [Contact](https://skyladderindia.com/contact.html): enquire about your needs.
 - [Privacy](https://skyladderindia.com/privacy.html): information about enquiries and privacy.
 
 Email: hi@skyladderindia.com

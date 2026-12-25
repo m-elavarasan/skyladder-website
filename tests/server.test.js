@@ -35,7 +35,7 @@ test('homepage offers HTML and a cache-safe Markdown alternative', async () => {
 });
 
 test('discovery files, privacy page, caching, and unknown URLs', async () => {
- for (const route of ['/robots.txt','/sitemap.xml','/llms.txt','/.well-known/mcp/server-card.json','/privacy.html']) assert.equal((await fetch(base+route)).status,200,route);
+ for (const route of ['/robots.txt','/sitemap.xml','/llms.txt','/.well-known/mcp/server-card.json','/about.html','/contact.html','/privacy.html']) assert.equal((await fetch(base+route)).status,200,route);
  assert.match((await fetch(base+'/app.js?v=test')).headers.get('cache-control'),/max-age=604800/);
  assert.match((await fetch(base+'/assets/hero-funtech-mobile.webp')).headers.get('cache-control'),/max-age=2592000/);
  assert.equal((await fetch(base+'/not-a-real-page')).status,404);

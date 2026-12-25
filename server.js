@@ -4,7 +4,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.xml':'application/xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml'};
-const rootFiles = {'/':'index.html', '/privacy.html':'privacy.html', '/style.css':'style.css', '/mobile.css':'mobile.css', '/app.js':'app.js', '/robots.txt':'public/robots.txt', '/sitemap.xml':'public/sitemap.xml', '/llms.txt':'public/llms.txt', '/.well-known/mcp/server-card.json':'public/server-card.json'};
+const rootFiles = {'/':'index.html', '/about.html':'about.html', '/contact.html':'contact.html', '/privacy.html':'privacy.html', '/style.css':'style.css', '/mobile.css':'mobile.css', '/app.js':'app.js', '/robots.txt':'public/robots.txt', '/sitemap.xml':'public/sitemap.xml', '/llms.txt':'public/llms.txt', '/.well-known/mcp/server-card.json':'public/server-card.json'};
 const assetsDir = path.join(__dirname, 'assets');
 const siteInfo = {company:'Skyladder Outsource India Private Limited', brand:'FunTech', services:['HR and workforce support', 'Business registrations and licensing assistance', 'Business and operations support', 'Websites, custom software, AI and automation through FunTech'], email:'hi@skyladderindia.com', website:'https://skyladderindia.com/', contact:'https://skyladderindia.com/#contact'};
 const tool = {name:'get_services', description:'Get a read-only overview of Skyladder and FunTech services and contact details.', inputSchema:{type:'object', properties:{}, additionalProperties:false}, annotations:{readOnlyHint:true}};

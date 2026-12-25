@@ -12,7 +12,7 @@ The server caches images for 30 days and CSS/JavaScript for seven days. Rename c
 
 1. Create the mailbox `hi@skyladderindia.com` and make sure your hosting account supports PHP's `mail()` function. The mail sender and recipient are configured in `contact.php`.
 2. Back up the existing site and database, and test on a separate site or subdomain first.
-3. For PHP hosting, upload `index.html`, `privacy.html`, `style.css`, `mobile.css`, `app.js`, `contact.php`, and the `assets` folder to the test site's document root. Copy the public discovery files to the document root; `/mcp` and Markdown content negotiation require the Node server and are not provided by the PHP-only setup.
+3. For PHP hosting, upload `index.html`, `about.html`, `contact.html`, `privacy.html`, `style.css`, `mobile.css`, `app.js`, `contact.php`, and the `assets` folder to the test site's document root. Copy the public discovery files to the document root; `/mcp` and Markdown content negotiation require the Node server and are not provided by the PHP-only setup.
 4. Submit a test enquiry and confirm it arrives at the mailbox, including the reply-to address. Mail delivery depends on the host's mail configuration; if it fails, contact the hosting provider. Test the WhatsApp icon and the form's WhatsApp button on desktop and mobile. The contact form also needs a writable PHP temporary directory for its per-IP limit of five valid enquiries in 15 minutes. If that directory cannot be used, the form returns an unavailable message instead of sending without the limit.
 5. After review, plan redirects and replace the live site while keeping the backups.
 
