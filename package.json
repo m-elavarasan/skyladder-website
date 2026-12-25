@@ -8,6 +8,6 @@
     "test": "node --test tests/server.test.js tests/contact.test.js"
   },
   "dependencies": {
-    "nodemailer": "11.1.0"
+    "nodemailer": "11.2.0"
   }
 }
