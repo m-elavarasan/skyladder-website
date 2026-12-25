@@ -2,10 +2,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const { createContactHandler } = require('./contact-handler');
 
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.xml':'application/xml', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml'};
 const rootFiles = {'/':'index.html', '/about.html':'about.html', '/contact.html':'contact.html', '/privacy.html':'privacy.html', '/style.css':'style.css', '/mobile.css':'mobile.css', '/app.js':'app.js', '/robots.txt':'public/robots.txt', '/sitemap.xml':'public/sitemap.xml', '/llms.txt':'public/llms.txt', '/.well-known/mcp/server-card.json':'public/server-card.json'};
 const assetsDir = path.join(__dirname, 'assets');
+const handleContact = createContactHandler();
 const siteInfo = {company:'Skyladder Outsource India Private Limited', brand:'FunTech', services:['HR and workforce support', 'Business registrations and licensing assistance', 'Business and operations support', 'Websites, custom software, AI and automation through FunTech'], email:'hi@skyladderindia.com', website:'https://skyladderindia.com/', contact:'https://skyladderindia.com/#contact'};
 const tool = {name:'get_services', description:'Get a read-only overview of Skyladder and FunTech services and contact details.', inputSchema:{type:'object', properties:{}, additionalProperties:false}, annotations:{readOnlyHint:true}};
 
@@ -50,7 +52,7 @@ http.createServer((req, res) => {
   try { pathname = new URL(req.url, 'http://localhost').pathname; } catch (_) { res.writeHead(400); return res.end('Bad request'); }
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (pathname === '/mcp') return handleMcp(req, res);
-  if (pathname === '/contact.php') { res.writeHead(501, {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'}); return res.end(JSON.stringify({ok:false,message:'Email is currently unavailable. Please email hi@skyladderindia.com.'})); }
+  if (pathname === '/contact.php') return handleContact(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, {Allow:'GET, HEAD'}); return res.end('Method not allowed'); }
   let target = rootFiles[pathname] ? path.join(__dirname, rootFiles[pathname]) : null;
   let markdown = false;

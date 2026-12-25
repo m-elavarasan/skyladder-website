@@ -2,7 +2,11 @@
 
 ## Preview
 
-Run `npm start` (or `bun run start`) and visit http://localhost:3000 to preview the site. No npm packages are required on the server. **The Node server does not send form emails**, including when deployed: it returns an unavailable response for `contact.php`. Deploy the PHP endpoint on a PHP-enabled host or integrate a real email service before relying on the contact form. Do not publish the Node server as a replacement for a working contact endpoint without resolving this.
+Run `npm install` followed by `npm start` (or `bun install` and `bun run start`) and visit http://localhost:3000. Hostinger installs the mail dependency during deployment; there is no need to run npm on the server manually.
+
+The Node contact form sends enquiries through an authenticated Hostinger mailbox. Create and activate `hi@skyladderindia.com`, then add `SMTP_PASS` as a secret environment variable in Hostinger's Web app → Environment variables. Do not put the password in this repository or send it in chat. The default SMTP user and destination are both `hi@skyladderindia.com`; defaults are `smtp.hostinger.com` on port 465 using TLS. If needed, `SMTP_USER`, `CONTACT_TO`, `SMTP_HOST` and `SMTP_PORT` can be set as environment variables; only ports 465 and 587 are supported and TLS remains required. Deploy or restart after updating environment variables.
+
+The contact endpoint rejects invalid input, uses a honeypot and limits valid attempts per network address. The limit is stored in process memory, so it resets when the app restarts, applies separately to each app instance and may be shared by visitors behind the same hosting proxy. Configure hosting-level protection for stronger abuse controls. The app reports success only after the SMTP server accepts the message; confirm delivery to the mailbox with an authorized test after setup.
 
 The Node server serves `robots.txt`, `sitemap.xml`, `llms.txt`, the privacy page and a read-only MCP endpoint at `/mcp`. The browser tool is available only in browsers that support the experimental WebMCP API. Update the sitemap's `lastmod` when a listed page changes. Keep the Node and browser service descriptions in sync.
 

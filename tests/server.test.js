@@ -39,7 +39,7 @@ test('discovery files, privacy page, caching, and unknown URLs', async () => {
  assert.match((await fetch(base+'/app.js?v=test')).headers.get('cache-control'),/max-age=604800/);
  assert.match((await fetch(base+'/assets/hero-funtech-mobile.webp')).headers.get('cache-control'),/max-age=2592000/);
  assert.equal((await fetch(base+'/not-a-real-page')).status,404);
- assert.equal((await fetch(base+'/contact.php',{method:'POST'})).status,501);
+ assert.equal((await fetch(base+'/contact.php')).status,405);
 });
 
 test('MCP endpoint exposes a functioning read-only service tool', async () => {

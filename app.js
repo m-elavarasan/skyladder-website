@@ -258,7 +258,7 @@ form.addEventListener('submit', async event => {
  const button = form.querySelector('[type="submit"]');
  button.disabled = true; status.textContent = 'Sending your enquiry…';
  try {
-  const response = await fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}});
+  const response = await fetch(form.action, {method: 'POST', body: new URLSearchParams(new FormData(form)), headers: {'Accept': 'application/json'}});
   const result = await response.json();
   if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
   form.reset(); status.textContent = 'Thank you! Your enquiry has been sent.';
