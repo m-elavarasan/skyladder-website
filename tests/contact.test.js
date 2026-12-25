@@ -73,3 +73,19 @@ test('mail errors and missing configuration fail safely, and submissions are lim
  assert.equal(blocked.status,429);
  assert.ok(Number(blocked.headers.get('retry-after'))>0);
 });
+
+test('proxy requests without socket remoteAddress still succeed', async () => {
+ const {EventEmitter} = require('node:events');
+ const sent=[];
+ const handler=createContactHandler({sendMail:async enquiry=>sent.push(enquiry)});
+ const req=Object.assign(new EventEmitter(),{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-for':'203.0.113.10'},socket:{}});
+ let status, body='';
+ const res={headersSent:false,setHeader(){},writeHead(code){status=code;this.headersSent=true;},end(chunk){if(chunk)body+=chunk;}};
+ handler(req,res);
+ req.emit('data',Buffer.from(valid().toString()));
+ req.emit('end');
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(status,200);
+ assert.equal(JSON.parse(body).ok,true);
+ assert.equal(sent.length,1);
+});

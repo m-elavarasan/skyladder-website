@@ -30,6 +30,13 @@ function createMailer(env = process.env) {
  });
 }
 
+function clientKey(req) {
+ const remote = req.socket?.remoteAddress || '';
+ if (net.isIP(remote)) return remote;
+ const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+ return net.isIP(forwarded) ? forwarded : 'unknown';
+}
+
 function createContactHandler({sendMail = createMailer(), now = Date.now} = {}) {
  const attempts = new Map();
  function respond(res, status, message) {
@@ -58,8 +65,7 @@ function createContactHandler({sendMail = createMailer(), now = Date.now} = {}) 
    if ((form.get('company_website') || '').trim()) return respond(res,200,'Enquiry received.');
    const enquiry = Object.fromEntries(fields.slice(0,4).map(field => [field,(form.get(field) || '').trim()]));
    if (!enquiry.name || !enquiry.message || !validText(enquiry.name,100) || !validText(enquiry.email,254) || !EMAIL.test(enquiry.email) || !validText(enquiry.phone,40) || !validText(enquiry.message,4000,true)) return respond(res,400,'Please check the form and try again.');
-   const ip = req.socket.remoteAddress || '';
-   if (!net.isIP(ip)) return respond(res,503,CONTACT_ERROR);
+   const ip = clientKey(req);
    const time = now();
    for (const [key,entry] of attempts) if (time - entry.start >= WINDOW_MS) attempts.delete(key);
    let entry = attempts.get(ip);
