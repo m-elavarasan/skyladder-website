@@ -32,6 +32,8 @@ test('homepage offers HTML and a cache-safe Markdown alternative', async () => {
  assert.match(await markdown.text(),/^# Sky Ladder/);
  const declined = await fetch(base+'/', {headers:{Accept:'text/markdown;q=0, text/html'}});
  assert.match(declined.headers.get('content-type'),/^text\/html/);
+ const browserAccept = await fetch(base+'/', {headers:{Accept:'text/html,application/xhtml+xml,text/markdown;q=0.8,*/*;q=0.8'}});
+ assert.match(browserAccept.headers.get('content-type'),/^text\/html/);
 });
 
 test('discovery files, privacy page, caching, and unknown URLs', async () => {

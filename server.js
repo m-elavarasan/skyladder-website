@@ -11,6 +11,21 @@ const handleContact = createContactHandler();
 const siteInfo = {company:'Skyladder Outsource India Private Limited', brand:'FunTech', services:['HR and workforce support', 'Business registrations and licensing assistance', 'Business and operations support', 'Websites, custom software, AI and automation through FunTech'], email:'hi@skyladderindia.com', website:'https://skyladderindia.com/', contact:'https://skyladderindia.com/#contact'};
 const tool = {name:'get_services', description:'Get a read-only overview of Skyladder and FunTech services and contact details.', inputSchema:{type:'object', properties:{}, additionalProperties:false}, annotations:{readOnlyHint:true}};
 
+function acceptQuality(header, mimeType) {
+  let best = 0;
+  for (const part of (header || '').split(',')) {
+    const [rawType, ...params] = part.trim().split(';');
+    if (rawType.trim().toLowerCase() !== mimeType) continue;
+    let q = 1;
+    for (const p of params) {
+      const match = /^\s*q\s*=\s*([01](?:\.\d+)?)\s*$/i.exec(p);
+      if (match) { q = Number(match[1]); break; }
+    }
+    if (q > best) best = q;
+  }
+  return best;
+}
+
 function sendJson(res, status, value) {
   res.writeHead(status, {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'});
   res.end(value === undefined ? undefined : JSON.stringify(value));
@@ -59,7 +74,7 @@ http.createServer((req, res) => {
   if (pathname === '/') {
     res.setHeader('Vary','Accept, Accept-Encoding');
     res.setHeader('Link','</llms.txt>; rel="alternate"; type="text/markdown"');
-    const acceptsMarkdown = (req.headers.accept || '').split(',').some(part => /^\s*text\/markdown\s*(?:;\s*(?!q=0(?:\.0*)?(?:;|$))[^,]*)?$/i.test(part));
+    const acceptsMarkdown = acceptQuality(req.headers.accept, 'text/markdown') > acceptQuality(req.headers.accept, 'text/html');
     if (acceptsMarkdown) { target = path.join(__dirname,'public/llms.txt'); markdown = true; }
   }
   if (!target && pathname.startsWith('/assets/')) {
