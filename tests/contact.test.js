@@ -20,7 +20,7 @@ test('Hostinger transport uses TLS, authenticated sender and visitor reply-to', 
  nodemailer.createTransport = config => {options=config;return {sendMail:async mail=>{message=mail;return {accepted:['hi@skyladderindia.com']}}}};
  try {
   const send=createMailer({SMTP_USER:'hi@skyladderindia.com',SMTP_PASS:'test-only-password'});
-  await send({name:'A customer',email:'customer@example.com',phone:'',message:'Please contact me.'});
+  await send({name:'A customer',email:'customer@example.com',phone:'',message:'Please contact me.',service:'AI & automation',company:'Example shop'});
   assert.equal(options.host,'smtp.hostinger.com');
   assert.equal(options.port,465);
   assert.equal(options.secure,true);
@@ -30,6 +30,8 @@ test('Hostinger transport uses TLS, authenticated sender and visitor reply-to', 
   assert.equal(message.to,'hi@skyladderindia.com');
   assert.equal(message.replyTo,'customer@example.com');
   assert.match(message.text,/Please contact me\./);
+  assert.match(message.text,/Service interest: AI & automation/);
+  assert.match(message.text,/Company: Example shop/);
  } finally { nodemailer.createTransport=original; }
 });
 
@@ -41,6 +43,22 @@ test('valid enquiry is passed to the mailer once and returns success', async t =
  assert.equal((await response.json()).ok,true);
  assert.equal(sent.length,1);
  assert.deepEqual(sent[0],{name:'A customer',email:'customer@example.com',phone:'+91 90000 00000',message:'Please contact me about a website.'});
+});
+
+test('optional project details reach the mailer and unsafe details are rejected', async t => {
+ const sent=[];
+ const url=await start(t,{sendMail:async enquiry=>sent.push(enquiry)});
+ const enquiry=valid();
+ for (const [key,value] of Object.entries({company:'Example shop',service:'AI & automation',stage:'Growing my business',timeline:'Within 1–3 months',budget:'Let’s discuss',source:'Friend or referral'})) enquiry.set(key,value);
+ assert.equal((await post(url,enquiry)).status,200);
+ assert.equal(sent[0].company,'Example shop');
+ assert.equal(sent[0].service,'AI & automation');
+ assert.equal(sent[0].source,'Friend or referral');
+ const bad=valid();bad.set('company','Injected\nheader');
+ assert.equal((await post(url,bad)).status,400);
+ const repeated=valid();repeated.append('service','one');repeated.append('service','two');
+ assert.equal((await post(url,repeated)).status,400);
+ assert.equal(sent.length,1);
 });
 
 test('malformed, injected and automated submissions do not reach the mailer', async t => {

@@ -26,7 +26,7 @@ function createMailer(env = process.env) {
  return enquiry => transporter.sendMail({
   from:{name:'Skyladder Website', address:user}, to, replyTo:enquiry.email,
   subject:'New Skyladder website enquiry',
-  text:`New website enquiry\n\nName: ${enquiry.name}\nEmail: ${enquiry.email}\nPhone: ${enquiry.phone || 'Not provided'}\n\nMessage:\n${enquiry.message}`
+  text:`New website enquiry\n\nName: ${enquiry.name}\nEmail: ${enquiry.email}\nPhone: ${enquiry.phone || 'Not provided'}${Object.entries({Company:enquiry.company, 'Service interest':enquiry.service, 'Business stage':enquiry.stage, Timeline:enquiry.timeline, Budget:enquiry.budget, 'Found us through':enquiry.source}).filter(([, value]) => value).map(([label, value]) => `\n${label}: ${value}`).join('')}\n\nMessage:\n${enquiry.message}`
  });
 }
 
@@ -60,11 +60,13 @@ function createContactHandler({sendMail = createMailer(), now = Date.now} = {}) 
   req.on('end', async () => {
    if (oversized) return;
    const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
-   const fields = ['name','email','phone','message','company_website'];
+   const optionalFields = ['company','service','stage','timeline','budget','source'];
+   const fields = ['name','email','phone','message','company_website',...optionalFields];
    if (fields.some(field => form.getAll(field).length > 1)) return respond(res,400,'Please check the form and try again.');
    if ((form.get('company_website') || '').trim()) return respond(res,200,'Enquiry received.');
    const enquiry = Object.fromEntries(fields.slice(0,4).map(field => [field,(form.get(field) || '').trim()]));
-   if (!enquiry.name || !enquiry.message || !validText(enquiry.name,100) || !validText(enquiry.email,254) || !EMAIL.test(enquiry.email) || !validText(enquiry.phone,40) || !validText(enquiry.message,4000,true)) return respond(res,400,'Please check the form and try again.');
+   for (const field of optionalFields) { const value = (form.get(field) || '').trim(); if (value) enquiry[field] = value; }
+   if (!enquiry.name || !enquiry.message || !validText(enquiry.name,100) || !validText(enquiry.email,254) || !EMAIL.test(enquiry.email) || !validText(enquiry.phone,40) || !validText(enquiry.message,4000,true) || optionalFields.some(field => !validText(enquiry[field] || '', 150))) return respond(res,400,'Please check the form and try again.');
    const ip = clientKey(req);
    const time = now();
    for (const [key,entry] of attempts) if (time - entry.start >= WINDOW_MS) attempts.delete(key);

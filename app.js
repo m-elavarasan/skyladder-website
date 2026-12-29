@@ -268,9 +268,14 @@ form.addEventListener('submit', async event => {
 document.querySelector('#whatsapp-form').addEventListener('click', () => {
  if (!form.reportValidity()) return;
  const data = new FormData(form);
- const message = `Hello Skyladder!\n\nName: ${data.get('name')}\nEmail: ${data.get('email')}\nPhone: ${data.get('phone') || 'Not provided'}\n\n${data.get('message')}`;
+ const details = [['Company','company'], ['Service interest','service'], ['Business stage','stage'], ['Timeline','timeline'], ['Budget','budget'], ['Found us through','source']].filter(([, key]) => data.get(key)).map(([label, key]) => `\n${label}: ${data.get(key)}`).join('');
+ const message = `Hello Skyladder!\n\nName: ${data.get('name')}\nEmail: ${data.get('email')}\nPhone: ${data.get('phone') || 'Not provided'}${details}\n\n${data.get('message')}`;
  window.open(`https://wa.me/918838365795?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
 });
+document.querySelectorAll('[data-enquire-service]').forEach(link => link.addEventListener('click', () => {
+ const service = form.elements.namedItem('service');
+ if (service && [...service.options].some(option => option.value === link.dataset.enquireService)) service.value = link.dataset.enquireService;
+}));
 const chatOpen = document.querySelector('#chat-open');
 const chatClose = document.querySelector('#chat-close');
 const chatPanel = document.querySelector('#chat-panel');

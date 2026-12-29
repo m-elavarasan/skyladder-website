@@ -17,7 +17,7 @@ if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > 3276
     respond(413, 'The enquiry is too large.');
 }
 // Reject malformed nested fields before passing them to string functions.
-foreach (['name', 'email', 'phone', 'message', 'company_website'] as $field) {
+foreach (['name', 'email', 'phone', 'message', 'company_website', 'company', 'service', 'stage', 'timeline', 'budget', 'source'] as $field) {
     if (isset($_POST[$field]) && !is_string($_POST[$field])) {
         respond(400, 'Please check the form and try again.');
     }
@@ -39,6 +39,12 @@ function valid_text($value, $max, $multiline = false) {
 if ($name === '' || $message === '' || !valid_text($name, 100) || !valid_text($email, 254) ||
     !valid_text($phone, 40) || !valid_text($message, 4000, true) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     respond(400, 'Please check the form and try again.');
+}
+$details = [];
+foreach (['company' => 'Company', 'service' => 'Service interest', 'stage' => 'Business stage', 'timeline' => 'Timeline', 'budget' => 'Budget', 'source' => 'Found us through'] as $field => $label) {
+    $value = trim($_POST[$field] ?? '');
+    if (!valid_text($value, 150)) respond(400, 'Please check the form and try again.');
+    if ($value !== '') $details[] = "$label: $value";
 }
 // Limit valid enquiries per visitor. Do not trust client-supplied forwarding headers.
 // A locked file keeps concurrent requests from bypassing the limit.
@@ -82,7 +88,7 @@ fclose($handle);
 if (!$written) {
     respond(503, 'The enquiry service is temporarily unavailable. Please email us instead.');
 }
-$body = "New website enquiry\n\nName: $name\nEmail: $email\nPhone: $phone\n\nMessage:\n$message";
+$body = "New website enquiry\n\nName: $name\nEmail: $email\nPhone: $phone" . ($details ? "\n" . implode("\n", $details) : '') . "\n\nMessage:\n$message";
 $headers = "From: Skyladder Website <hi@skyladderindia.com>\r\nReply-To: $email\r\nContent-Type: text/plain; charset=UTF-8";
 if (!mail($recipient, 'New Skyladder website enquiry', $body, $headers)) {
     respond(500, 'Could not send your enquiry.');
